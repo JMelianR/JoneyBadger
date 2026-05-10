@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Torneo Pokémon TCG Pocket Joney Badger</title>
+  <!-- Sin librerías de base de datos externas -->
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       VARIABLES & TOKENS
+       ========================================================================== */
+    :root {
+      --bg-dark: #0f111a;
+      --card-bg: rgba(25, 28, 41, 0.6);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #ec4899;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #10b981;
+    }
+
+    /* ==========================================================================
+       BASE STYLES
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Background Effects */
+    .bg-blobs {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.4;
+      animation: float 20s ease-in-out infinite;
+    }
+
+    .blob-1 { top: -10%; left: -10%; width: 500px; height: 500px; background: var(--primary); animation-delay: 0s; }
+    .blob-2 { bottom: -10%; right: -10%; width: 600px; height: 600px; background: var(--accent); animation-delay: -5s; }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, -50px) scale(1.1); }
+    }
+
+    /* ==========================================================================
+       LAYOUT & COMPONENTS
+       ========================================================================== */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -1px;
+    }
+
+    /* Navigation Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      transition: all 0.3s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      background: rgba(99, 102, 241, 0.1);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Inputs & Buttons */
+    input[type="text"], input[type="date"], input[type="number"], input[type="password"], input[type="url"] {
+      background: rgba(15, 17, 26, 0.8);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.3s;
+      width: 100%;
+    }
+
+    input:focus { border-color: var(--primary); }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s ease;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: white;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--text-main);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    /* Grid & Cards (Glassmorphism) */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .card-body {
+      padding: 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-game {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-podium {
+      background: rgba(0, 0, 0, 0.2);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: auto;
+      margin-bottom: 1rem;
+    }
+
+    .podium-title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .podium-list {
+      list-style: none;
+      font-size: 0.9rem;
+    }
+
+    .podium-list li {
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .medal { font-size: 1.1rem; }
+
+    .admin-actions {
+      display: flex;
+      gap: 0.5rem;
+      border-top: 1px solid var(--card-border);
+      padding-top: 1rem;
+    }
+
+    /* Leaderboard Table */
+    .table-container {
+      background: var(--card-bg);
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      background: rgba(0,0,0,0.2);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover { background: rgba(255,255,255,0.02); }
+
+    /* Forms in Tabs */
+    .form-container {
+      background: var(--card-bg);
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      padding: 2rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(5px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-content {
+      background: #1e2130;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 500px;
+      transform: scale(0.9);
+      transition: transform 0.3s;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-overlay.active .modal-content { transform: scale(1); }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-title { font-size: 1.5rem; font-weight: 600; }
+    .close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+    .close-btn:hover { color: var(--text-main); }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted); }
+
+    .jugador-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem; border-bottom: 1px solid var(--card-border);
+    }
+
+    /* Alerts & Loading */
+    .alert { padding: 1rem; border-radius: 8px; margin-bottom: 1rem; display: none; }
+    .alert.error { background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); color: #fca5a5; }
+    .alert.success { background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success); color: #6ee7b7; display: block; }
+    
+    .empty-state, .loader { text-align: center; padding: 4rem; color: var(--text-muted); grid-column: 1 / -1; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Background blobs -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="logo" style="font-size: 1.8rem;">Torneo Pokémon TCG Pocket Joney Badger</div>
+      <div class="controls">
+        <button id="loginBtnTrigger" class="btn btn-outline">Admin Login</button>
+        <button id="logoutBtn" class="btn btn-outline hidden">Salir</button>
+      </div>
+    </header>
+
+    <!-- Tabs Navigation -->
+    <nav class="tabs-nav">
+      <button class="tab-btn active" data-target="tab-torneos">🏆 Torneos</button>
+      <button class="tab-btn" data-target="tab-clasificacion">📊 Clasificación General</button>
+      <button class="tab-btn hidden" id="tab-jugadores-btn" data-target="tab-jugadores">👥 Jugadores</button>
+      <button class="tab-btn hidden" id="tab-admin-btn" data-target="tab-admin">⚙️ Agregar Torneo</button>
+    </nav>
+
+    <!-- Main Content Panes -->
+    <main>
+      <!-- TAB: Torneos -->
+      <div id="tab-torneos" class="tab-pane active">
+        <div id="grid" class="grid">
+          <div class="loader">Cargando torneos...</div>
+        </div>
+      </div>
+
+      <!-- TAB: Clasificación General -->
+      <div id="tab-clasificacion" class="tab-pane">
+        <div id="admin-reset-bar" class="hidden" style="display:flex; justify-content:flex-end; margin-bottom: 1rem;">
+          <button id="resetPuntosBtn" class="btn" style="background: rgba(239,68,68,0.12); color: var(--danger); border: 1px solid rgba(239,68,68,0.4); gap: 0.5rem;">🔄 Reiniciar Puntos de Liga</button>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Jugador</th>
+                <th>Puntos Totales</th>
+                <th>Oro 🥇</th>
+                <th>Plata 🥈</th>
+                <th>Bronce 🥉</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB: Jugadores -->
+      <div id="tab-jugadores" class="tab-pane">
+        <div class="form-container">
+          <h2 class="modal-title" style="margin-bottom: 1.5rem;">Gestión de Jugadores</h2>
+          <form id="jugadorForm" style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+            <input type="text" id="j_nombre" required placeholder="Nombre del Jugador" style="flex: 1;">
+            <button type="submit" class="btn btn-primary">Agregar</button>
+          </form>
+          <ul id="jugadoresList" style="list-style: none; padding: 0;">
+            <!-- Rendered via JS -->
+          </ul>
+        </div>
+      </div>
+
+      <!-- TAB: Administración -->
+      <div id="tab-admin" class="tab-pane">
+        <div class="form-container">
+          <h2 class="modal-title" style="margin-bottom: 1.5rem;" id="torneoFormTitle">Nuevo Torneo</h2>
+          <div id="torneoAlert" class="alert error"></div>
+          <div id="torneoSuccessAlert" class="alert success hidden">¡Torneo guardado correctamente!</div>
+
+          <form id="torneoForm">
+            <input type="hidden" id="torneoId">
+            
+            <div class="form-group">
+              <label>Nombre del Torneo</label>
+              <input type="text" id="t_nombre" required placeholder="Ej: Liga Local Enero">
+            </div>
+            
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+              <div class="form-group" style="flex: 1; min-width: 200px;">
+                <label>Fecha</label>
+                <input type="date" id="t_fecha" required>
+              </div>
+              <div class="form-group" style="flex: 1; min-width: 200px;">
+                <label>Participantes</label>
+                <input type="number" id="t_participantes" required min="2">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>URL Imagen Destacada</label>
+              <input type="url" id="t_imagen" required placeholder="https://ejemplo.com/imagen.jpg">
+            </div>
+
+            <div class="form-group">
+              <label>Top 1 (Ganador) - 3 Puntos</label>
+              <select id="t_top1" required></select>
+            </div>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+              <div class="form-group" style="flex: 1; min-width: 200px;">
+                <label>Top 2 - 2 Puntos</label>
+                <select id="t_top2" required></select>
+              </div>
+              <div class="form-group" style="flex: 1; min-width: 200px;">
+                <label>Top 3 - 1 Punto</label>
+                <select id="t_top3" required></select>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+              <button type="submit" class="btn btn-primary" style="flex: 1;">Guardar Torneo</button>
+              <button type="button" class="btn btn-outline" id="cancelEditBtn" style="display:none;">Cancelar Edición</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Login -->
+  <div id="loginModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Acceso Administrativo</h2>
+        <button class="close-btn" onclick="closeModal('loginModal')">&times;</button>
+      </div>
+      <div id="loginAlert" class="alert error"></div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="emailInput" required placeholder="admin@joneybadger.com">
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="passwordInput" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Ingresar</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       DATOS LOCALES POKÉMON TCG POCKET (SIN BASE DE DATOS)
+       ========================================================================== */
+
+    let torneos = [];
+    let jugadores = [];
+    let isAdmin = sessionStorage.getItem('isAdmin') === 'true';
+
+    // Datos por defecto exclusivos de Pokemon TCG Pocket
+    const defaultJugadores = ['Red', 'Blue', 'Ash', 'Misty', 'Brock', 'Gary'];
+    const defaultTorneos = [
+      { id: '1', nombre: 'Pocket Launch Cup', fecha: '2026-05-15', participantes: 128, top1: 'Red', top2: 'Blue', top3: 'Ash', imagen_url: 'https://images.unsplash.com/photo-1622841444983-5f042e618ce5?w=800&q=80' },
+      { id: '2', nombre: 'Liga Kanto Virtual', fecha: '2026-06-02', participantes: 450, top1: 'Misty', top2: 'Red', top3: 'Brock', imagen_url: 'https://images.unsplash.com/photo-1613771404784-3a5686aa2be3?w=800&q=80' },
+      { id: '3', nombre: 'Torneo Relámpago Pocket', fecha: '2026-04-20', participantes: 85, top1: 'Ash', top2: 'Gary', top3: 'Misty', imagen_url: 'https://images.unsplash.com/photo-1542779283-429940ce8336?w=800&q=80' }
+    ];
+
+    const storedData = localStorage.getItem('tcg_pocket_torneos');
+    if (storedData) {
+      torneos = JSON.parse(storedData);
+    } else {
+      torneos = [...defaultTorneos];
+      localStorage.setItem('tcg_pocket_torneos', JSON.stringify(torneos));
+    }
+
+    const storedJugadores = localStorage.getItem('tcg_pocket_jugadores');
+    if(storedJugadores) {
+      jugadores = JSON.parse(storedJugadores);
+    } else {
+      jugadores = [...defaultJugadores];
+      localStorage.setItem('tcg_pocket_jugadores', JSON.stringify(jugadores));
+    }
+
+    /* ==========================================================================
+       LÓGICA PRINCIPAL
+       ========================================================================== */
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuthUI();
+      fetchTorneos();
+      fetchJugadores();
+
+      // Configuración de Pestañas (Tabs)
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          // Remover activo de todos
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+          
+          // Añadir activo al clickeado
+          e.target.classList.add('active');
+          const targetId = e.target.getAttribute('data-target');
+          document.getElementById(targetId).classList.add('active');
+
+          if(targetId === 'tab-clasificacion') {
+            renderLeaderboard();
+          }
+        });
+      });
+      
+      // Modal Listeners
+      document.getElementById('loginBtnTrigger').addEventListener('click', () => openModal('loginModal'));
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+      document.getElementById('resetPuntosBtn').addEventListener('click', resetPuntosLiga);
+      
+      // Forms
+      document.getElementById('loginForm').addEventListener('submit', handleLogin);
+      document.getElementById('torneoForm').addEventListener('submit', handleTorneoSubmit);
+      document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+      document.getElementById('jugadorForm').addEventListener('submit', addJugador);
+    });
+
+    /* ==========================================================================
+       CRUD (SIN BASE DE DATOS EXTERNA)
+       ========================================================================== */
+
+    function fetchTorneos() {
+      const storedData = localStorage.getItem('tcg_pocket_torneos');
+      let data = storedData ? JSON.parse(storedData) : [...defaultTorneos];
+      
+      // Ordenar por fecha descendente
+      data.sort((a,b) => new Date(b.fecha) - new Date(a.fecha));
+      
+      torneos = data;
+      renderTorneos();
+      renderLeaderboard();
+    }
+
+    function fetchJugadores() {
+      const list = document.getElementById('jugadoresList');
+      list.innerHTML = '';
+      
+      const sorted = [...jugadores].sort();
+
+      sorted.forEach(j => {
+        const li = document.createElement('li');
+        li.className = 'jugador-item';
+        li.innerHTML = `
+          <span>${j}</span>
+          <button class="btn btn-danger" style="padding: 0.25rem 0.5rem;" onclick="deleteJugador('${j}')">❌</button>
+        `;
+        list.appendChild(li);
+      });
+
+      const selects = [document.getElementById('t_top1'), document.getElementById('t_top2'), document.getElementById('t_top3')];
+      selects.forEach(select => {
+        const currentVal = select.value;
+        select.innerHTML = '<option value="">Seleccionar Jugador...</option>';
+        sorted.forEach(j => {
+          const opt = document.createElement('option');
+          opt.value = j;
+          opt.innerText = j;
+          select.appendChild(opt);
+        });
+        if(currentVal && sorted.includes(currentVal)) {
+          select.value = currentVal;
+        }
+      });
+    }
+
+    function addJugador(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('j_nombre').value.trim();
+      if(!nombre) return;
+      if(jugadores.includes(nombre)) {
+        alert('El jugador ya existe.');
+        return;
+      }
+      jugadores.push(nombre);
+      localStorage.setItem('tcg_pocket_jugadores', JSON.stringify(jugadores));
+      document.getElementById('j_nombre').value = '';
+      fetchJugadores();
+    }
+
+    function deleteJugador(nombre) {
+      if(!confirm(`¿Eliminar al jugador ${nombre}?`)) return;
+      jugadores = jugadores.filter(j => j !== nombre);
+      localStorage.setItem('tcg_pocket_jugadores', JSON.stringify(jugadores));
+      fetchJugadores();
+    }
+
+    function resetPuntosLiga() {
+      if(!confirm('⚠️ ¿Estás seguro de que quieres reiniciar todos los puntos de liga?\nEsto eliminará el historial de torneos y dejará la clasificación en cero. Esta acción no se puede deshacer.')) return;
+      torneos = [];
+      localStorage.setItem('tcg_pocket_torneos', JSON.stringify([]));
+      fetchTorneos();
+      renderLeaderboard();
+      alert('✅ Los puntos de liga han sido reiniciados.');
+    }
+
+    function handleTorneoSubmit(e) {
+      e.preventDefault();
+      
+      const torneoData = {
+        nombre: document.getElementById('t_nombre').value,
+        fecha: document.getElementById('t_fecha').value,
+        participantes: parseInt(document.getElementById('t_participantes').value),
+        juego: 'Pokémon TCG Pocket', // Hardcodeado
+        imagen_url: document.getElementById('t_imagen').value,
+        top1: document.getElementById('t_top1').value,
+        top2: document.getElementById('t_top2').value,
+        top3: document.getElementById('t_top3').value,
+      };
+
+      const id = document.getElementById('torneoId').value;
+      let currentData = JSON.parse(localStorage.getItem('tcg_pocket_torneos')) || [];
+
+      if (id) {
+        const index = currentData.findIndex(t => t.id === id);
+        if(index !== -1) currentData[index] = { ...torneoData, id };
+      } else {
+        currentData.push({ ...torneoData, id: Date.now().toString() });
+      }
+      
+      localStorage.setItem('tcg_pocket_torneos', JSON.stringify(currentData));
+      fetchTorneos();
+
+      // Show success message and switch tab
+      const successMsg = document.getElementById('torneoSuccessAlert');
+      successMsg.classList.remove('hidden');
+      setTimeout(() => successMsg.classList.add('hidden'), 3000);
+      resetForm();
+
+      // Volver a la pestaña de torneos automáticamente
+      document.querySelector('[data-target="tab-torneos"]').click();
+    }
+
+    function deleteTorneo(id) {
+      if (!confirm('¿Estás seguro de eliminar este torneo? Esto afectará la clasificación general.')) return;
+
+      let currentData = JSON.parse(localStorage.getItem('tcg_pocket_torneos')) || [];
+      currentData = currentData.filter(t => t.id !== id);
+      
+      localStorage.setItem('tcg_pocket_torneos', JSON.stringify(currentData));
+      fetchTorneos();
+    }
+
+    function editTorneo(id) {
+      const torneo = torneos.find(t => t.id === id);
+      if (!torneo) return;
+
+      document.getElementById('torneoId').value = torneo.id;
+      document.getElementById('t_nombre').value = torneo.nombre;
+      document.getElementById('t_fecha').value = torneo.fecha;
+      document.getElementById('t_participantes').value = torneo.participantes;
+      document.getElementById('t_imagen').value = torneo.imagen_url;
+      document.getElementById('t_top1').value = torneo.top1;
+      document.getElementById('t_top2').value = torneo.top2;
+      document.getElementById('t_top3').value = torneo.top3;
+
+      document.getElementById('torneoFormTitle').innerText = 'Editando Torneo: ' + torneo.nombre;
+      document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+      
+      // Ir a la pestaña de Admin
+      document.querySelector('[data-target="tab-admin"]').click();
+    }
+
+    function resetForm() {
+      document.getElementById('torneoForm').reset();
+      document.getElementById('torneoId').value = '';
+      document.getElementById('torneoFormTitle').innerText = 'Nuevo Torneo';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+
+    /* ==========================================================================
+       AUTHENTICATION
+       ========================================================================== */
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('emailInput').value;
+      const pass = document.getElementById('passwordInput').value;
+
+      if(email === 'admin@joneybadger.com' && pass === 'admin123') {
+        sessionStorage.setItem('isAdmin', 'true');
+        isAdmin = true;
+        closeModal('loginModal');
+        checkAuthUI();
+        renderTorneos(); 
+      } else {
+        showError('loginAlert', 'Credenciales incorrectas (Usa admin@joneybadger.com / admin123)');
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem('isAdmin');
+      isAdmin = false;
+      checkAuthUI();
+      renderTorneos();
+      // Si estamos en la pestaña de admin, sacarlo
+      document.querySelector('[data-target="tab-torneos"]').click();
+    }
+
+    function checkAuthUI() {
+      const loginBtn = document.getElementById('loginBtnTrigger');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const tabAdminBtn = document.getElementById('tab-admin-btn');
+      const tabJugadoresBtn = document.getElementById('tab-jugadores-btn');
+
+      const resetBar = document.getElementById('admin-reset-bar');
+
+      if (isAdmin) {
+        loginBtn.classList.add('hidden');
+        logoutBtn.classList.remove('hidden');
+        tabAdminBtn.classList.remove('hidden');
+        tabJugadoresBtn.classList.remove('hidden');
+        resetBar.classList.remove('hidden');
+        resetBar.style.display = 'flex';
+      } else {
+        loginBtn.classList.remove('hidden');
+        logoutBtn.classList.add('hidden');
+        tabAdminBtn.classList.add('hidden');
+        tabJugadoresBtn.classList.add('hidden');
+        resetBar.classList.add('hidden');
+      }
+    }
+
+    /* ==========================================================================
+       UI RENDERING
+       ========================================================================== */
+
+    function renderTorneos() {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+
+      if (torneos.length === 0) {
+        grid.innerHTML = `<div class="empty-state">No se encontraron torneos de Pocket.</div>`;
+        return;
+      }
+
+      torneos.forEach(t => {
+        const fechaObj = new Date(t.fecha);
+        // Ajuste de zona horaria para evitar desfase de un día
+        fechaObj.setMinutes(fechaObj.getMinutes() + fechaObj.getTimezoneOffset());
+        const fechaStr = fechaObj.toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${t.imagen_url || 'https://images.unsplash.com/photo-1622841444983-5f042e618ce5?w=800'}" alt="${t.nombre}" class="card-img">
+          <div class="card-body">
+            <div class="card-game">Pokémon TCG Pocket</div>
+            <h3 class="card-title">${t.nombre}</h3>
+            <div class="card-meta">
+              <span>📅 ${fechaStr}</span>
+              <span>👥 ${t.participantes} jug.</span>
+            </div>
+            
+            <div class="card-podium">
+              <div class="podium-title">Top 3 Jugadores</div>
+              <ul class="podium-list">
+                <li><span class="medal">🥇</span> ${t.top1 || 'Por definir'}</li>
+                <li><span class="medal">🥈</span> ${t.top2 || 'Por definir'}</li>
+                <li><span class="medal">🥉</span> ${t.top3 || 'Por definir'}</li>
+              </ul>
+            </div>
+
+            ${isAdmin ? `
+              <div class="admin-actions">
+                <button class="btn btn-outline" style="flex:1" onclick="editTorneo('${t.id}')">Editar</button>
+                <button class="btn btn-danger" onclick="deleteTorneo('${t.id}')">Eliminar</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderLeaderboard() {
+      const tbody = document.getElementById('leaderboard-body');
+      tbody.innerHTML = '';
+
+      const players = {};
+
+      torneos.forEach(t => {
+        // 1st place (3 pts)
+        if(t.top1) {
+          const name = t.top1.trim();
+          if(!players[name]) players[name] = { pts: 0, oro: 0, plata: 0, bronce: 0 };
+          players[name].pts += 3;
+          players[name].oro += 1;
+        }
+        // 2nd place (2 pts)
+        if(t.top2) {
+          const name = t.top2.trim();
+          if(!players[name]) players[name] = { pts: 0, oro: 0, plata: 0, bronce: 0 };
+          players[name].pts += 2;
+          players[name].plata += 1;
+        }
+        // 3rd place (1 pt)
+        if(t.top3) {
+          const name = t.top3.trim();
+          if(!players[name]) players[name] = { pts: 0, oro: 0, plata: 0, bronce: 0 };
+          players[name].pts += 1;
+          players[name].bronce += 1;
+        }
+      });
+
+      // Convertir a array y ordenar (mayor puntos primero, luego mayor cantidad de oro)
+      const sortedPlayers = Object.entries(players).sort((a, b) => {
+        if(b[1].pts !== a[1].pts) return b[1].pts - a[1].pts;
+        return b[1].oro - a[1].oro; 
+      });
+
+      if (sortedPlayers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">Aún no hay jugadores con puntaje registrado.</td></tr>`;
+        return;
+      }
+
+      sortedPlayers.forEach(([name, data], index) => {
+        let posBadge = `${index + 1}º`;
+        if(index === 0) posBadge = '👑 1º';
+        if(index === 1) posBadge = '🥈 2º';
+        if(index === 2) posBadge = '🥉 3º';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${posBadge}</strong></td>
+          <td>${name}</td>
+          <td style="color: var(--primary); font-weight: bold; font-size: 1.1rem;">${data.pts} pts</td>
+          <td>${data.oro}</td>
+          <td>${data.plata}</td>
+          <td>${data.bronce}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* ==========================================================================
+       UTILS
+       ========================================================================== */
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+      const alerts = document.querySelectorAll('.alert.error');
+      alerts.forEach(a => a.style.display = 'none');
+    }
+
+    function showError(elementId, msg) {
+      const el = document.getElementById(elementId);
+      el.innerText = msg;
+      el.style.display = 'block';
+    }
+
+    window.onclick = function(event) {
+      if (event.target.classList.contains('modal-overlay')) {
+        closeModal(event.target.id);
+      }
+    }
+  </script>
+</body>
+</html>
